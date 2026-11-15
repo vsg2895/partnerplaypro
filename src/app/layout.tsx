@@ -127,7 +127,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#e62e6b',
+  themeColor: '#131214',
 }
 
 const NAV_LINKS = [
@@ -136,22 +136,38 @@ const NAV_LINKS = [
   { href: '/categories', label: COPY.nav.categories },
 ]
 
+const NAV_LINK = 'flex min-h-11 items-center whitespace-nowrap rounded-full px-[13px] py-[9px] text-[15px] font-semibold text-ink transition-colors hover:bg-surface'
+
+const FOOTER_LINK = 'inline-block -mx-1 px-1 py-1.5 -my-1.5 text-sm text-muted transition-colors hover:text-ink'
+
+const FOOTER_HEAD = 'text-xs font-bold uppercase tracking-[0.14em] text-brand-soft'
+
+// The 11 legal pages split into the footer's three columns. Every page in
+// LEGAL_PAGES lands in exactly one of them.
+const FOOTER_EXPLORE = ['about', 'contact']
+const FOOTER_LEGAL = ['privacy-policy', 'terms', 'cookie-policy', 'disclaimer']
+const FOOTER_POLICIES = ['responsible-gambling', 'affiliate-disclosure', 'editorial-policy', 'aml-policy', 'kyc-policy']
+
+function footerPages(slugs: string[]) {
+  return LEGAL_PAGES.filter(({ slug }) => slugs.includes(slug))
+}
+
 /** The header dropdown panel, in this site's own palette. */
 const NAV_PANEL = {
   panelClassName: 'bg-paper ring-1 ring-line',
-  itemClassName: 'text-ink-soft hover:bg-brand/10 hover:text-brand',
-  allItemClassName: 'text-ink hover:bg-brand/10 hover:text-brand',
-  arrowClassName: 'text-brand',
+  itemClassName: 'text-ink-soft hover:bg-brand/10 hover:text-brand-soft',
+  allItemClassName: 'text-ink hover:bg-brand/10 hover:text-brand-soft',
+  arrowClassName: 'text-brand-soft',
 }
 
-/** The phone menu (below `md`), in this site's own palette. */
+/** The phone and tablet menu (below `lg`), in this site's own palette. */
 const NAV_MOBILE = {
-  triggerClassName: 'text-ink hover:bg-brand/10 hover:text-brand',
+  triggerClassName: 'text-ink hover:bg-brand/10 hover:text-brand-soft',
   panelClassName: 'bg-paper border-line',
-  rowClassName: 'text-ink hover:bg-brand/10 hover:text-brand',
-  rowExpandedClassName: 'bg-brand/10 text-brand',
-  allClassName: 'text-ink hover:bg-brand/10 hover:text-brand',
-  childClassName: 'text-ink-soft hover:bg-brand/10 hover:text-brand',
+  rowClassName: 'text-ink hover:bg-brand/10 hover:text-brand-soft',
+  rowExpandedClassName: 'bg-brand/10 text-brand-soft',
+  allClassName: 'text-ink hover:bg-brand/10 hover:text-brand-soft',
+  childClassName: 'text-ink-soft hover:bg-brand/10 hover:text-brand-soft',
   guideClassName: 'border-line',
 }
 
@@ -207,19 +223,19 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             __html: jsonLdScript(siteGraph),
           }}
         />
-        <header className="sticky top-0 z-40 border-b border-line bg-cream/90 backdrop-blur-xl">
-          <div className="container mx-auto max-w-6xl px-4 h-16 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-40 border-b border-line bg-cream/90 backdrop-blur-[14px]">
+          <div className="mx-auto flex min-h-16 max-w-[1200px] items-center justify-between gap-3 px-4 py-3">
             <Logo />
-            <nav aria-label="Main navigation" className="hidden md:block no-scrollbar -mr-4 min-w-0 overflow-x-auto pr-4">
-              <ul className="flex items-center gap-0.5 sm:gap-1" role="list">
+            <nav aria-label="Main navigation" className="hidden lg:block">
+              <ul className="flex items-center gap-0.5" role="list">
                 {navLinks.map(({ href, label }) =>
                   href === '/casinos' && categoryMenuItems.length > 0 ? (
-                    <NavDropdown key={href} label={label} href={href} allLabel={COPY.nav.allCasinos} itemBasePath="/categories" items={categoryMenuItems} triggerClassName="flex min-h-11 items-center whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-ink transition-colors hover:bg-brand/10 hover:text-brand sm:px-4" {...NAV_PANEL} />
+                    <NavDropdown key={href} label={label} href={href} allLabel={COPY.nav.allCasinos} itemBasePath="/categories" items={categoryMenuItems} triggerClassName={NAV_LINK} {...NAV_PANEL} />
                   ) : href === '/special-offers' && bonusMenuItems.length > 0 ? (
-                    <NavDropdown key={href} label={label} href={href} allLabel={COPY.nav.allOffers} itemBasePath="/bonuses" items={bonusMenuItems} triggerClassName="flex min-h-11 items-center whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-ink transition-colors hover:bg-brand/10 hover:text-brand sm:px-4" {...NAV_PANEL} />
+                    <NavDropdown key={href} label={label} href={href} allLabel={COPY.nav.allOffers} itemBasePath="/bonuses" items={bonusMenuItems} triggerClassName={NAV_LINK} {...NAV_PANEL} />
                   ) : (
                   <li key={href}>
-                    <Link href={href} className="flex min-h-11 items-center whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-ink transition-colors hover:bg-brand/10 hover:text-brand sm:px-4">
+                    <Link href={href} className={NAV_LINK}>
                       {label}
                     </Link>
                   </li>
@@ -227,8 +243,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                 )}
               </ul>
             </nav>
-            {/* Below md the strip above is hidden and this menu replaces it. */}
+            {/* Below lg the strip above is hidden and this menu replaces it. */}
             <MobileNav
+              hideFrom="lg"
               links={navLinks}
               groups={{
                 '/casinos': { allLabel: COPY.nav.allCasinos, items: categoryMenuItems, itemBasePath: '/categories' },
@@ -241,8 +258,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
         {/* Newsletter strip — rendered while SUBSCRIBE_ENABLED is true. */}
         {SUBSCRIBE_ENABLED && (
-          <section className="border-b border-line bg-paper/50 backdrop-blur-xl">
-            <div className="container mx-auto max-w-6xl px-4 py-3.5 sm:py-5">
+          <section className="border-b border-line bg-paper" aria-label="Newsletter">
+            <div className="mx-auto max-w-[1200px] px-4 py-3.5">
               <NewsletterForm />
             </div>
           </section>
@@ -251,85 +268,87 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <div className="flex-1">{children}</div>
 
         <footer className="mt-auto border-t border-line bg-cream">
-          <div className="container mx-auto max-w-6xl px-4 py-12">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
-              <div>
+          <div className="mx-auto max-w-[1200px] px-4 pb-7 pt-12">
+            <div className="flex flex-wrap justify-between gap-10">
+              <div className="max-w-[360px] flex-[1_1_260px]">
                 {/* The Logo component itself, so the mark and wordmark here can
-                    never drift from the header's — the previous footer carried a
-                    hand-built copy, which is how it kept the old brand after the
-                    site was re-themed. */}
+                    never drift from the header's. */}
                 <Logo />
-                <p className="mt-3 text-sm leading-relaxed text-muted">
-                  {COPY.footer.tagline}
-                </p>
+                <p className="mt-3.5 text-sm text-muted">{COPY.footer.tagline}</p>
                 {socialLinks.length > 0 && (
                   <div className="mt-5">
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-brand">Follow us</p>
+                    <p className={`${FOOTER_HEAD} mb-2.5`}>Follow us</p>
                     <SocialIcons links={socialLinks} />
                   </div>
                 )}
               </div>
 
-              {/* On the right edge but LEFT-aligned, as on winpalack: right-aligning
-                  started every label at a different x, so the column read as
-                  ragged. `justify-self-end` sizes the column to its labels and
-                  pushes it to the right of its grid track. */}
-              <div className="sm:justify-self-end">
-                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-brand">Explore</p>
-                <ul className="flex flex-col gap-2">
-                  {navLinks.map(({ href, label }) =>
-                    href === '/casinos' && categoryMenuItems.length > 0 ? (
-                      <FooterNavGroup key={href} label={label} href={href} allLabel={COPY.nav.allCasinos} itemBasePath="/categories" items={categoryMenuItems} linkClassName="inline-block -mx-1 px-1 py-3 -my-3 text-sm text-ink-soft transition-colors hover:text-brand" guideClassName="border-line" />
-                    ) : href === '/special-offers' && bonusMenuItems.length > 0 ? (
-                      <FooterNavGroup key={href} label={label} href={href} allLabel={COPY.nav.allOffers} itemBasePath="/bonuses" items={bonusMenuItems} linkClassName="inline-block -mx-1 px-1 py-3 -my-3 text-sm text-ink-soft transition-colors hover:text-brand" guideClassName="border-line" />
-                    ) : (
-                    <li key={href}>
-                      <Link href={href} className="inline-block -mx-1 px-1 py-3 -my-3 text-sm text-ink-soft transition-colors hover:text-brand">{label}</Link>
+              <div className="grid flex-[2_1_480px] grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-6">
+                <div>
+                  <p className={FOOTER_HEAD}>Explore</p>
+                  <ul className="mt-2.5 flex flex-col gap-2.5">
+                    {navLinks.map(({ href, label }) =>
+                      href === '/casinos' && categoryMenuItems.length > 0 ? (
+                        <FooterNavGroup key={href} label={label} href={href} allLabel={COPY.nav.allCasinos} itemBasePath="/categories" items={categoryMenuItems} linkClassName={FOOTER_LINK} guideClassName="border-line" />
+                      ) : href === '/special-offers' && bonusMenuItems.length > 0 ? (
+                        <FooterNavGroup key={href} label={label} href={href} allLabel={COPY.nav.allOffers} itemBasePath="/bonuses" items={bonusMenuItems} linkClassName={FOOTER_LINK} guideClassName="border-line" />
+                      ) : (
+                        <li key={href}>
+                          <Link href={href} className={FOOTER_LINK}>{label}</Link>
+                        </li>
+                      ),
+                    )}
+                    {footerPages(FOOTER_EXPLORE).map(({ slug, label }) => (
+                      <li key={slug}><Link href={`/${slug}`} className={FOOTER_LINK}>{label}</Link></li>
+                    ))}
+                  </ul>
+                </div>
+                <nav aria-label="Legal">
+                  <p className={FOOTER_HEAD}>Legal</p>
+                  <ul className="mt-2.5 flex flex-col gap-2.5">
+                    {footerPages(FOOTER_LEGAL).map(({ slug, label }) => (
+                      <li key={slug}><Link href={`/${slug}`} className={FOOTER_LINK}>{label}</Link></li>
+                    ))}
+                    <li>
+                      <CookieSettingsButton className={FOOTER_LINK} />
                     </li>
-                  ),
-                  )}
-                </ul>
+                  </ul>
+                </nav>
+                <nav aria-label="Policies">
+                  <p className={FOOTER_HEAD}>Policies</p>
+                  <ul className="mt-2.5 flex flex-col gap-2.5">
+                    {footerPages(FOOTER_POLICIES).map(({ slug, label }) => (
+                      <li key={slug}><Link href={`/${slug}`} className={FOOTER_LINK}>{label}</Link></li>
+                    ))}
+                  </ul>
+                </nav>
               </div>
             </div>
 
-            {/* Two even columns on a phone, so every link starts on one of two
-                shared edges; wrapped as a paragraph, no two rows lined up. */}
-            <nav aria-label="Legal" className="mt-10 border-t border-line pt-6">
-              <ul className="grid grid-cols-2 gap-x-5 gap-y-3 sm:flex sm:flex-wrap sm:gap-y-2">
-                {LEGAL_PAGES.map(({ slug, label }) => (
-                  <li key={slug}>
-                    <Link href={`/${slug}`} className="inline-block -mx-1 px-1 py-3 -my-3 text-xs text-faint transition-colors hover:text-brand">{label}</Link>
-                  </li>
-                ))}
-                <li>
-                  <CookieSettingsButton />
-                </li>
-              </ul>
-            </nav>
-
-            <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-line pt-6 sm:flex-row">
-              <div className="text-center sm:text-left">
-                <p className="text-xs text-faint">© {new Date().getFullYear()} {SITE_NAME}. All rights reserved.</p>
-                {/* Postal address on its own line under the copyright: it stays
-                    legible on a phone, where the two would otherwise wrap into
-                    one another. `address` is the correct element semantically;
-                    `not-italic` is load-bearing, because Preflight does not
-                    reset it and the browser default for the tag is italic. */}
-                <address className="mt-1 text-xs not-italic text-faint">{COPY.footer.postalAddress}</address>
-              </div>
-              {/* The circled 18+ from the design: on a page of bonus figures the
-                  age limit should read as a mark, not as another line of grey
-                  type. */}
-              <p className="flex items-center gap-3 text-xs text-faint">
-                <span
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-brand text-[13px] font-extrabold text-brand"
-                >
-                  18+
-                </span>
-                Gamble responsibly
+            <div className="mt-7 flex flex-wrap items-center gap-4">
+              <span className="shrink-0 rounded-full bg-brand-btn px-3.5 py-2 font-extrabold text-white">18+</span>
+              <p className="min-w-0 flex-[1_1_300px] text-sm text-muted">
+                <b className="text-ink">Gamble responsibly.</b> {COPY.footer.disclaimer}
               </p>
             </div>
-            <p className="mt-4 text-xs text-faint">{COPY.footer.disclaimer}</p>
+
+            {/* The wordmark, set huge and dim. Decorative: the logo above names
+                the site. */}
+            <svg aria-hidden focusable="false" viewBox="0 0 1000 150" className="mt-10 block h-auto w-full" xmlns="http://www.w3.org/2000/svg">
+              {/* `textLength` stretches the run to the full width, so the word
+                  fills the column exactly at any size. An SVG rather than
+                  text: it is decoration, dimmer than any text may be. */}
+              <text x="0" y="122" textLength="1000" lengthAdjust="spacingAndGlyphs" className="font-display" fontSize="168" fontWeight="800" fill="var(--color-surface)">
+                Partner<tspan fill="var(--color-brand)">Play</tspan>Pro
+              </text>
+            </svg>
+
+            <div className="mt-5 flex flex-wrap justify-between gap-3 text-[13px] text-faint">
+              <p>© {new Date().getFullYear()} {SITE_NAME}. All rights reserved.</p>
+              {/* `not-italic` is load-bearing: Preflight does not reset it and
+                  the browser default for the tag is italic. */}
+              <address className="not-italic">{COPY.footer.postalAddress}</address>
+            </div>
           </div>
         </footer>
 

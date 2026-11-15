@@ -31,7 +31,7 @@ export default function NotFound() {
   return (
     <main className="px-4 py-24">
       <div className="container mx-auto max-w-2xl text-center">
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">
+        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-soft">
           404
         </p>
         <h1 className="font-display mt-4 text-3xl font-extrabold text-ink sm:text-4xl">

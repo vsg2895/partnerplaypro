@@ -2,7 +2,11 @@ import Link from 'next/link'
 import { pageHref } from '@/lib/seo/canonical'
 
 // PartnerPlayPro design: dark pagination with a raspberry active page.
-export default function Pagination({ basePath, current, last }: { basePath: string; current: number; last: number }) {
+/**
+ * `tone` follows the band the list sits on: the casino lists are on a light
+ * band (`day`), the offer grids on the dark ground.
+ */
+export default function Pagination({ basePath, current, last, tone = 'dark' }: { basePath: string; current: number; last: number; tone?: 'dark' | 'day' }) {
   if (last <= 1) return null
 
   const pages = Array.from({ length: last }, (_, i) => i + 1)
@@ -19,8 +23,10 @@ export default function Pagination({ basePath, current, last }: { basePath: stri
    * put there, so one cannot be appended twice.
    */
   const link = (p: number) => pageHref(basePath, p)
-  const base = 'inline-flex h-11 min-w-11 items-center justify-center rounded-xl px-3 text-sm font-semibold transition-colors'
-  const idle = 'border border-line-soft bg-paper text-ink hover:border-brand hover:text-brand'
+  const base = 'inline-flex h-11 min-w-11 items-center justify-center rounded-full px-3.5 text-sm font-semibold transition-colors'
+  const idle = tone === 'day'
+    ? 'border-[1.5px] border-day-line bg-white text-day-ink hover:border-day-ink'
+    : 'border-[1.5px] border-line text-ink hover:border-ink'
 
   return (
     <nav className="mt-10 flex items-center justify-center gap-1.5" aria-label="Pagination">
@@ -32,7 +38,7 @@ export default function Pagination({ basePath, current, last }: { basePath: stri
           key={p}
           href={link(p)}
           aria-current={p === current ? 'page' : undefined}
-          className={`${base} ${p === current ? 'bg-gradient-to-b from-brand-soft to-brand-dark text-white shadow-md shadow-brand/25' : idle}`}
+          className={`${base} ${p === current ? 'bg-brand-btn text-white' : idle}`}
         >
           {p}
         </Link>

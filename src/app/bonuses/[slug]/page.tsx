@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { getBonusCategory } from '@/lib/api'
 import { buildBreadcrumbSchema, buildItemListSchema, buildWebPageSchema, breadcrumbIdFor, jsonLdScript, SHARE_IMAGES } from '@/lib/seo'
 import { COPY } from '@/constants/copy'
-import SpecialOfferCard from '@/components/SpecialOfferCard'
+import SpecialOfferCard, { OFFER_GRID } from '@/components/SpecialOfferCard'
 import Pagination from '@/components/Pagination'
 import { SITE_URL } from '@/lib/config'
 import { canonicalPath } from '@/lib/seo/canonical'
@@ -148,23 +148,19 @@ export default async function BonusCategoryPage({ params, searchParams }: Props)
 
       {/* The same measure, grid and card as /special-offers, so arriving here
           from a chip is that listing narrowed rather than a different page. */}
-      <main className="py-6 px-4 sm:py-12">
-        <div className="container mx-auto max-w-5xl">
-          <nav className="mb-3 text-sm sm:mb-6 text-faint">
-            <Link href="/" className="inline-block -mx-1 px-1 py-3 -my-3 hover:text-brand">Home</Link>
-            {' / '}
-            <Link href="/special-offers" className="inline-block -mx-1 px-1 py-3 -my-3 hover:text-brand">{COPY.nav.specialOffers}</Link>
-            {' / '}
-            <span className="text-ink">{category.name}</span>
+      <main className="px-4 pb-16">
+        <div className="mx-auto max-w-[1200px]">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap gap-2 pt-[22px] text-[13px] text-muted">
+            <Link href="/" className="inline-block -mx-1 px-1 py-3 -my-3 hover:text-brand-soft">Home</Link>/<Link href="/special-offers" className="inline-block -mx-1 px-1 py-3 -my-3 hover:text-brand-soft">{COPY.nav.specialOffers}</Link>/<span className="font-semibold text-ink">{category.name}</span>
           </nav>
 
-          <header className="mb-4 sm:mb-8">
-            <h1 className="text-2xl font-bold sm:text-3xl text-ink">{category.name}</h1>
-            {category.description && <p className="mt-1 text-sm text-muted sm:mt-2 sm:text-base">{category.description}</p>}
+          <header className="mb-8 mt-8">
+            <h1 className="font-display text-[34px] font-extrabold leading-[0.95] text-ink sm:text-[clamp(34px,5vw,56px)]">{category.name}</h1>
+            {category.description && <p className="mt-3 max-w-[620px] text-muted">{category.description}</p>}
             {/* The count is what lets a reader trust the paginator: it says how
                 much is behind these cards. */}
             {meta.total > 0 && (
-              <p className="mt-2 text-sm text-faint">
+              <p className="mt-2 text-sm font-semibold text-brand-soft">
                 {meta.total} {meta.total === 1 ? COPY.bonusCategory.countOne : COPY.bonusCategory.countMany}
               </p>
             )}
@@ -173,7 +169,7 @@ export default async function BonusCategoryPage({ params, searchParams }: Props)
           {offers.length === 0 ? (
             <p className="text-muted">{COPY.specialOffers.noResults}</p>
           ) : (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-10 lg:grid-cols-3">
+            <div className={OFFER_GRID}>
               {offers.map((offer) => <SpecialOfferCard key={offer.id} offer={offer} />)}
             </div>
           )}

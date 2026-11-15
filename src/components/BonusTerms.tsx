@@ -37,35 +37,29 @@ export default function BonusTerms({ terms }: { terms: SpecialOfferTerms }) {
   if (rows.length === 0 && !terms.terms_url && !terms.expires_at) return null
 
   return (
-    <section
-      className="rounded-xl border border-line bg-paper p-5"
-      aria-labelledby="bonus-terms"
-    >
-      <h3 id="bonus-terms" className="mb-4 text-xs font-semibold uppercase tracking-[0.15em] text-muted">
+    <section aria-labelledby="bonus-terms">
+      <h2 id="bonus-terms" className="font-display text-[28px] font-extrabold leading-none text-day-ink sm:text-[clamp(28px,3.4vw,40px)]">
         Before you claim
-      </h3>
+      </h2>
 
       {rows.length > 0 && (
-        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <dl className={`mt-5 grid grid-cols-1 border-t-2 border-day-ink ${['', 'sm:grid-cols-1', 'sm:grid-cols-2', 'sm:grid-cols-3', 'sm:grid-cols-2 lg:grid-cols-4'][rows.length]}`}>
           {rows.map(([label, value]) => (
-            <div key={label}>
-              <dt className="mb-1 text-xs text-muted">
-                {label}
-              </dt>
+            <div key={label} className="border-b border-day-line px-1 py-[22px] sm:[&:not(:first-child)]:border-l sm:[&:not(:first-child)]:pl-[22px]">
+              <dt className="text-xs font-bold uppercase tracking-[0.12em] text-day-muted">{label}</dt>
               {/* Tabular figures so the numbers line up between one offer and
-                  the next and can be compared down a page rather than read one
-                  at a time. */}
-              <dd className="text-sm font-semibold tabular-nums text-ink">{value}</dd>
+                  the next and can be compared down a page. */}
+              <dd className="font-display mt-1.5 text-2xl font-bold tabular-nums text-day-ink [overflow-wrap:anywhere]">{value}</dd>
             </div>
           ))}
         </dl>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-3 text-xs">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
         {terms.expires_at && !terms.expired && (
-          <span className="text-muted">
+          <span className="text-day-muted">
             Offer ends{' '}
-            <time dateTime={terms.expires_at} className="font-semibold text-ink">
+            <time dateTime={terms.expires_at} className="font-semibold text-day-ink">
               {new Date(terms.expires_at).toLocaleDateString('en-GB', {
                 day: 'numeric',
                 month: 'long',
@@ -79,7 +73,7 @@ export default function BonusTerms({ terms }: { terms: SpecialOfferTerms }) {
             href={terms.terms_url}
             target="_blank"
             rel="nofollow sponsored noopener"
-            className="inline-flex min-h-11 items-center font-bold text-brand underline underline-offset-4 transition-colors hover:text-brand-dark"
+            className="inline-flex min-h-11 items-center font-bold text-brand-dark underline underline-offset-4 transition-colors hover:text-day-ink"
           >
             T&amp;Cs apply — read the full terms
           </a>

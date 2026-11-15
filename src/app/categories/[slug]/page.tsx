@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { getCategory } from '@/lib/api'
 import { buildItemListSchema, buildBreadcrumbSchema, buildWebPageSchema, breadcrumbIdFor, jsonLdScript, SHARE_IMAGES } from '@/lib/seo'
 import { COPY } from '@/constants/copy'
-import CasinoCard from '@/components/CasinoCard'
+import CasinoCard, { CASINO_BOARD } from '@/components/CasinoCard'
 import Pagination from '@/components/Pagination'
 import { SITE_URL } from '@/lib/config'
 import { canonicalPath } from '@/lib/seo/canonical'
@@ -152,21 +152,25 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(graph) }} />
 
-      <main className="py-6 px-4 sm:py-12">
-        <div className="container mx-auto max-w-5xl">
-          <nav className="mb-3 text-sm sm:mb-6 text-faint">
-            <Link href="/" className="inline-block -mx-1 px-1 py-3 -my-3 hover:text-brand">Home</Link> / <Link href="/categories" className="inline-block -mx-1 px-1 py-3 -my-3 hover:text-brand">Categories</Link> / <span className="text-ink-soft">{category.name}</span>
+      <main>
+        <header className="mx-auto max-w-[1200px] px-4 pb-10">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap gap-2 pt-[22px] text-[13px] text-muted">
+            <Link href="/" className="inline-block -mx-1 px-1 py-3 -my-3 hover:text-brand-soft">Home</Link>/<Link href="/categories" className="inline-block -mx-1 px-1 py-3 -my-3 hover:text-brand-soft">Categories</Link>/<span className="font-semibold text-ink">{category.name}</span>
           </nav>
-          <h1 className="text-2xl font-bold sm:text-3xl text-ink">{heading}</h1>
+          <h1 className="font-display text-[34px] font-extrabold leading-[0.95] text-ink sm:text-[clamp(34px,5vw,56px)] mt-8">{heading}</h1>
+        </header>
+        <section className="bg-day py-14 text-day-ink">
+        <div className="mx-auto max-w-[1200px] px-4">
           {casinos.length === 0 ? (
-            <p className="mt-6 text-muted">{COPY.casinos.noResults}</p>
+            <p className="text-day-muted">{COPY.casinos.noResults}</p>
           ) : (
-            <ol className="mt-5 sm:mt-8 flex flex-col gap-4">
+            <ol className={CASINO_BOARD}>
               {casinos.map((casino, i) => <CasinoCard key={casino.id} casino={casino} rank={offset + i + 1} />)}
             </ol>
           )}
-          <Pagination basePath={`/categories/${slug}`} current={meta?.current_page ?? 1} last={meta?.last_page ?? 1} />
+          <Pagination basePath={`/categories/${slug}`} current={meta?.current_page ?? 1} last={meta?.last_page ?? 1} tone="day" />
         </div>
+        </section>
       </main>
     </>
   )

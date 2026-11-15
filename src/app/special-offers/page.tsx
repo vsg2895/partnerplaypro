@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { getSpecialOffers } from '@/lib/api'
 import { buildWebPageSchema, jsonLdScript, SHARE_IMAGES } from '@/lib/seo'
 import { COPY } from '@/constants/copy'
-import SpecialOfferCard from '@/components/SpecialOfferCard'
+import SpecialOfferCard, { OFFER_GRID } from '@/components/SpecialOfferCard'
 import { SITE_URL } from '@/lib/config'
 
 const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME ?? ''
@@ -31,16 +31,17 @@ export default async function SpecialOffersPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(webPage) }} />
-      <main className="py-6 px-4 sm:py-12">
-      <div className="container mx-auto max-w-5xl">
-        <header className="mb-4 sm:mb-8">
-          <h1 className="text-2xl font-bold sm:text-3xl text-ink">{COPY.specialOffers.pageTitle}</h1>
-          <p className="mt-1 text-sm text-muted sm:mt-2 sm:text-base">{COPY.specialOffers.pageDescription}</p>
+      <main className="px-4 pb-16 pt-12">
+      <div className="mx-auto max-w-[1200px]">
+        <header className="mb-8">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-soft">Offers</p>
+          <h1 className="font-display text-[34px] font-extrabold leading-[0.95] text-ink sm:text-[clamp(34px,5vw,56px)] mt-2.5">{COPY.specialOffers.pageTitle}</h1>
+          <p className="mt-3 max-w-[620px] text-muted">{COPY.specialOffers.pageDescription}</p>
         </header>
         {offers.length === 0 ? (
           <p className="text-muted">{COPY.specialOffers.noResults}</p>
         ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-10 lg:grid-cols-3">
+          <div className={OFFER_GRID}>
             {offers.map((offer) => <SpecialOfferCard key={offer.id} offer={offer} />)}
           </div>
         )}

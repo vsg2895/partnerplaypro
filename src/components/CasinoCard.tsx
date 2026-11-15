@@ -6,71 +6,73 @@ import type { CasinoWithAttachment } from '@shared/types/casino'
 
 function Stars({ rating }: { rating: number }) {
   return (
-    <span className="inline-flex items-center gap-0.5" role="img" aria-label={`${rating} out of 5`}>
+    <span className="inline-flex items-center gap-0.5 tracking-[1px]" role="img" aria-label={`${rating} out of 5`}>
       {Array.from({ length: 5 }, (_, i) => (
-        <span key={i} className={i < rating ? 'text-gold' : 'text-line-soft'} aria-hidden>★</span>
+        <span key={i} className={i < rating ? 'text-gold' : 'text-day-line'} aria-hidden>★</span>
       ))}
     </span>
   )
 }
 
-// PartnerPlayPro — review row: a prominent brand
-// logo, then only the three things that matter (name · rating · bonus) and a
-// clear crimson primary CTA. No rank chip, no category clutter.
+/**
+ * One row of the leaderboard, from sites/partnerplaypro-redesign.html: logo,
+ * name and score, the bonus, then the two actions. It sits on a LIGHT band and
+ * inverts to the dark ground under the pointer or keyboard focus (`.lb-row` in
+ * globals.css carries the colours).
+ *
+ * Three shapes: one row of four columns from lg; logo beside the name with the
+ * actions across the bottom from sm; a stack with the logo on top below that.
+ * No rank number — the `<ol>` order is the ranking (`rank` is still accepted so
+ * callers did not change).
+ */
 export default function CasinoCard({ casino }: { casino: CasinoWithAttachment; rank?: number }) {
-  // Card shows the casino's "Image" (logo), NOT the wide "Banner Image" (that's
-  // used big on the single casino page). Falls back to the banner if no Image.
+  // The casino's "Image" (logo), not the wide "Banner Image" used big on the
+  // casino page. Falls back to the banner if there is no Image.
   const image = resolveImageUrl(casino.image_path ?? casino.banner_image)
 
   return (
-    <li className="group flex flex-col gap-4 rounded-2xl bg-paper p-5 shadow-[0_10px_30px_rgba(28,36,48,0.07)] transition-all hover:-translate-y-0.5 hover:shadow-[0_18px_40px_rgba(28,36,48,0.12)] sm:h-36 sm:flex-row sm:items-center sm:gap-7">
-      {/* Prominent logo */}
-      <div className="flex items-center gap-4 sm:gap-5">
-        <div className="flex-shrink-0">
-          {image ? (
-            // Directly-sized image (NO `fill`) → renders at exactly 160×96.
-            <Image
-              src={image}
-              alt={casino.name}
-              width={320}
-              height={192}
-              sizes="160px"
-              className="h-24 w-40 rounded-xl border border-line bg-white ring-1 ring-line"
-              style={{ objectFit: 'contain' }}
-            />
-          ) : (
-            <span className="grid h-24 w-40 place-items-center rounded-xl border border-line bg-cream text-2xl font-bold text-brand" aria-label={casino.name}>
-              {casino.name.charAt(0).toUpperCase()}
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* The three things that matter */}
-      <div className="min-w-0 flex-1">
-        <h3 className="font-display text-xl font-semibold leading-tight text-ink sm:text-2xl">{casino.name}</h3>
-        <div className="mt-1.5 flex items-center gap-2">
-          <Stars rating={casino.rating} />
-          <span className="text-sm font-semibold text-muted">{casino.rating.toFixed(1)}</span>
-        </div>
-        {casino.bonuses && (
-          <p className="mt-2 line-clamp-2 text-[15px] font-bold text-win">{casino.bonuses}</p>
+    <li className="lb-row grid grid-cols-1 items-center gap-x-[22px] gap-y-3.5 px-4 py-[18px] sm:grid-cols-[130px_minmax(0,1fr)] lg:grid-cols-[150px_minmax(0,1fr)_minmax(0,1fr)_300px]">
+      <div className="lb-logo flex h-[110px] items-center justify-center overflow-hidden rounded-[18px] border border-day-line bg-white p-2 sm:row-span-2 sm:h-24 lg:row-span-1">
+        {image ? (
+          <Image
+            src={image}
+            alt={casino.name}
+            width={320}
+            height={192}
+            sizes="(min-width: 640px) 150px, 100vw"
+            className="h-full w-full object-contain"
+          />
+        ) : (
+          <span className="font-display text-lg font-extrabold text-day-ink">{casino.name}</span>
         )}
       </div>
 
-      {/* CTAs — Visit is primary, Read Review secondary */}
-      <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-shrink-0">
+      <div className="min-w-0">
+        <h3 className="font-display text-[24px] font-extrabold leading-none [overflow-wrap:anywhere] sm:text-[28px]">{casino.name}</h3>
+        <div className="lb-rt mt-1.5 flex items-center gap-2 text-sm font-semibold">
+          <Stars rating={casino.rating} />
+          {casino.rating.toFixed(1)}
+        </div>
+      </div>
+
+      {casino.bonuses ? (
+        <p className="lb-bon min-w-0 font-display text-lg font-bold leading-[1.2] [overflow-wrap:anywhere] sm:col-start-2 sm:text-xl lg:col-start-auto">{casino.bonuses}</p>
+      ) : (
+        <span className="hidden lg:block" aria-hidden />
+      )}
+
+      <div className="flex gap-2 sm:col-span-2 lg:col-span-1 lg:justify-end">
         <a
           href={casino.attachment.affiliate_url}
           target="_blank"
           rel="nofollow sponsored noopener"
-          className="rounded-xl bg-gradient-to-b from-brand-soft to-brand-dark px-8 py-3 text-center text-sm font-bold text-white shadow-md shadow-brand/25 transition-transform hover:-translate-y-0.5 sm:min-w-[150px]"
+          className="btn-p inline-flex min-h-[46px] flex-1 items-center justify-center whitespace-nowrap px-5 text-sm font-bold lg:flex-none"
         >
           {COPY.casinos.visitCasino}
         </a>
         <Link
           href={`/casinos/${casino.slug}`}
-          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line-soft bg-paper px-8 py-2.5 text-center text-sm font-bold text-ink transition-colors hover:border-brand hover:text-brand"
+          className="btn-o-day inline-flex min-h-[46px] flex-1 items-center justify-center whitespace-nowrap px-5 text-sm font-bold lg:flex-none"
         >
           {COPY.casinos.readReview}
         </Link>
@@ -78,3 +80,6 @@ export default function CasinoCard({ casino }: { casino: CasinoWithAttachment; r
     </li>
   )
 }
+
+/** The list the rows sit in: a hard top rule, as in the mockup. */
+export const CASINO_BOARD = 'border-t-2 border-day-ink'

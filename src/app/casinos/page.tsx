@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { getCategories, getCategory } from '@/lib/api'
 import { buildItemListSchema, buildWebPageSchema, jsonLdScript, SHARE_IMAGES } from '@/lib/seo'
 import { COPY } from '@/constants/copy'
-import CasinoCard from '@/components/CasinoCard'
+import CasinoCard, { CASINO_BOARD } from '@/components/CasinoCard'
 import CategoryNav from '@/components/CategoryNav'
 import Pagination from '@/components/Pagination'
 import type { Category } from '@shared/types/category'
@@ -75,9 +75,9 @@ export default async function CasinosPage({ searchParams }: Props) {
 
   if (!selected) {
     return (
-      <main className="px-4 py-6 sm:py-16">
-        <div className="container mx-auto max-w-5xl">
-          <h1 className="font-display text-2xl sm:text-4xl font-semibold text-ink">{COPY.casinos.pageTitle}</h1>
+      <main className="px-4 pb-16 pt-12">
+        <div className="mx-auto max-w-[1200px]">
+          <h1 className="font-display text-[34px] font-extrabold leading-[0.95] text-ink sm:text-[clamp(34px,5vw,56px)]">{COPY.casinos.pageTitle}</h1>
           <p className="mt-4 text-muted">{COPY.casinos.noResults}</p>
         </div>
       </main>
@@ -123,33 +123,37 @@ export default async function CasinosPage({ searchParams }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(graph) }} />
-      <main className="px-4 py-6 sm:py-16">
-        <div className="container mx-auto max-w-5xl">
-          <header className="mb-4 sm:mb-8">
-            <h1 className="font-display text-2xl sm:text-4xl font-semibold text-ink">{COPY.casinos.pageTitle}</h1>
-            <p className="mt-1 text-sm text-muted sm:mt-2 sm:text-base">{COPY.casinos.pageDescription}</p>
-          </header>
+      <main>
+        <header className="mx-auto max-w-[1200px] px-4 pb-10 pt-12">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-soft">Leaderboard</p>
+          <h1 className="font-display text-[34px] font-extrabold leading-[0.95] text-ink sm:text-[clamp(34px,5vw,56px)] mt-2.5">{COPY.casinos.pageTitle}</h1>
+          <p className="mt-3 max-w-[620px] text-muted">{COPY.casinos.pageDescription}</p>
+        </header>
+
+        <section className="bg-day py-14 text-day-ink">
+        <div className="mx-auto max-w-[1200px] px-4">
 
           {/* Category menu — top of the casinos list */}
-          <div className="mb-5 sm:mb-8"><CategoryNav categories={cats} selected={selected} /></div>
+          <CategoryNav categories={cats} selected={selected} />
 
-          <div className="mb-4 flex items-baseline justify-between">
-            <h2 className="font-display text-xl sm:text-2xl font-semibold text-ink">{category.name}</h2>
-            <span className="text-sm text-faint">{meta.total} casinos</span>
+          <div className="mt-8 flex items-baseline justify-between gap-4">
+            <h2 className="font-display text-2xl font-extrabold sm:text-[32px]">{category.name}</h2>
+            <span className="shrink-0 text-sm text-day-muted">{meta.total} casinos</span>
           </div>
 
           {casinos.length === 0 ? (
-            <p className="text-muted">{COPY.casinos.noResults}</p>
+            <p className="mt-4 text-day-muted">{COPY.casinos.noResults}</p>
           ) : (
-            <ol className="flex flex-col gap-4">
+            <ol className={`mt-4 ${CASINO_BOARD}`}>
               {casinos.map((casino, i) => (
                 <CasinoCard key={casino.id} casino={casino} rank={(meta.current_page - 1) * meta.per_page + i + 1} />
               ))}
             </ol>
           )}
 
-          <Pagination basePath={basePath} current={meta.current_page} last={meta.last_page} />
+          <Pagination basePath={basePath} current={meta.current_page} last={meta.last_page} tone="day" />
         </div>
+        </section>
       </main>
     </>
   )

@@ -1,14 +1,14 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-/* PartnerPlayPro — graphite ground, raspberry primary, tangerine accent, 22px
-   radius. Palette and type lifted from sites/partnerplaypro.html.
-   Fonts: DM Sans (body) + Bricolage Grotesque (display).
+/* PartnerPlayPro — "play fair back", from sites/partnerplaypro-redesign.html:
+   a near-black ground broken by light paper bands, a pink primary with coral
+   and lilac beside it, Bricolage Grotesque for display and DM Sans for text.
 
-   TOKEN NAMES are identical to the sibling sites (cream/paper/ink/brand/…) so
-   every shared component works here unchanged — only the values differ. That is
-   what makes a site a re-theme rather than a rewrite: nothing in the component
-   tree asks which domain it is rendering for. */
+   TOKEN NAMES are shared with the sibling sites (cream/paper/ink/brand/…), so
+   the shared components (menus, reviews, cookie banner) render here unchanged.
+   The light bands get their own `day-*` set rather than reusing `ink`, which
+   is LIGHT on this site: text in a band says `text-day-ink`, never `text-ink`. */
 :root {
   --background: #131214;
   --foreground: #f6f2f4;
@@ -18,36 +18,45 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  /* `cream` is the BASE page surface, `paper` the raised panel above it, and
-     `surface` a third step for tiles inside a panel. All three are dark here:
-     the names are shared with the siblings, and a light value would collide
-     with `ink` (also light) and render text invisible on its own background. */
+  /* The dark ground, a raised panel on it, and a third step for tiles. */
   --color-cream: #131214;
-  --color-paper: #1b191c;
-  --color-surface: #242126;
+  --color-paper: #1c1a1e;
+  --color-surface: #26232a;
 
   --color-ink: #f6f2f4;
   --color-ink-soft: #ddd6da;
-  --color-muted: #b3aab0;
-  --color-faint: #7d7479;
+  --color-muted: #b3abb3;
+  --color-faint: #8a8390;
 
-  /* Raspberry primary. `brand-ink` is the text colour that goes ON it. */
-  --color-brand: #e62e6b;
-  --color-brand-dark: #c91f58;
-  --color-brand-soft: #ff6e9a;
+  /* Pink. `brand` is the mockup's #E83E78 for fills and marks; `brand-btn` is
+     a step deeper because white 15px text on #E83E78 is 3.9:1 — under the
+     4.5:1 floor — and on #D42F69 it is 4.8:1. `brand-soft` is the pink that
+     reads as TEXT on the dark ground, `brand-dark` the one on paper. */
+  --color-brand: #e83e78;
+  --color-brand-btn: #d42f69;
+  --color-brand-dark: #c42a62;
+  --color-brand-soft: #ff8fb4;
+  --color-brand-tint: #fce4ed;
   --color-brand-ink: #ffffff;
 
-  /* Tangerine secondary — rank numerals, the focus ring, the newsletter button
-     and the left edge of a ranked row. A genuinely separate hue from `brand`,
-     which is what gives this site its two-colour identity. */
-  --color-accent: #ff9a1f;
-  --color-accent-dark: #f08300;
-  --color-accent-ink: #241300;
+  /* Coral and lilac — the second and third fair-play pillars. */
+  --color-accent: #ff8a65;
+  --color-accent-dark: #f0703f;
+  --color-accent-ink: #2a1208;
+  --color-lilac: #b9a6ff;
+  --color-lilac-ink: #1c1236;
 
-  --color-line: #2f2b31;
+  --color-line: #332f37;
   --color-line-soft: #463f48;
 
-  --color-gold: #ff9a1f;
+  /* The light bands. */
+  --color-day: #f6f2f4;
+  --color-day-2: #ede6ea;
+  --color-day-line: #ddd3d8;
+  --color-day-ink: #131214;
+  --color-day-muted: #5b5560;
+
+  --color-gold: #ffb547;
   --color-win: #5fd39a;
   --color-win-bg: #12261e;
 
@@ -55,8 +64,6 @@
   --font-display: var(--font-bricolage);
   --font-mono: var(--font-geist-mono);
 
-  /* 22px — the mockup's pill-and-panel geometry. Buttons and chips go fully
-     round (999px) on top of this. */
   --radius-pp: 22px;
 }
 
@@ -69,29 +76,108 @@ body {
 
 .font-display {
   font-family: var(--font-bricolage), system-ui, sans-serif;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
 }
 
-/* The hero ground: raspberry bloom from the top right, tangerine from the
-   bottom left, over the base. Two radial gradients rather than an image — no
-   request, and it scales to any viewport. */
-.hero-wash {
-  background:
-    radial-gradient(45% 70% at 100% 0%, rgba(230, 46, 107, 0.3), transparent 70%),
-    radial-gradient(35% 55% at 0% 100%, rgba(255, 154, 31, 0.16), transparent 70%),
-    var(--color-cream);
+/* ── Buttons (looks only: size and layout come from utilities) ──────────── */
+.btn-p {
+  border-radius: 999px;
+  background: var(--color-brand-btn);
+  color: #fff;
+  transition: background 0.2s;
+}
+.btn-p:hover { background: var(--color-brand-dark); color: #fff; }
+.btn-o {
+  border-radius: 999px;
+  border: 1.5px solid var(--color-line);
+  color: var(--color-ink);
+  transition: border-color 0.2s, color 0.2s;
+}
+.btn-o:hover { border-color: var(--color-ink); color: var(--color-ink); }
+/* The outline button on a light band. */
+.btn-o-day {
+  border-radius: 999px;
+  border: 1.5px solid var(--color-day-line);
+  color: var(--color-day-ink);
+  transition: border-color 0.2s, color 0.2s;
+}
+.btn-o-day:hover { border-color: var(--color-day-ink); color: var(--color-day-ink); }
+
+/* The hero headline's pink underline. */
+.ul-mark { background: linear-gradient(transparent 78%, rgba(232, 62, 120, 0.45) 78%); }
+
+/* The casino-name ticker under the hero. Decorative (aria-hidden): the names
+   repeat once so the strip can loop on a -50% shift. */
+.ticker-track { display: inline-flex; gap: 40px; }
+.ticker-track span::after { content: "✦"; color: var(--color-brand); margin-left: 40px; font-size: 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ticker-track { animation: pp-tick 40s linear infinite; }
+  .ticker:hover .ticker-track { animation-play-state: paused; }
+}
+@keyframes pp-tick { to { transform: translateX(-50%); } }
+
+/* ── Leaderboard row: on a light band, it inverts to the dark ground under the
+   pointer or keyboard focus. Colours only; the grid is utilities. */
+.lb-row {
+  border-bottom: 1px solid var(--color-day-line);
+  color: var(--color-day-ink);
+  transition: background 0.25s, color 0.25s, border-radius 0.25s;
+}
+.lb-row .lb-rt { color: var(--color-day-muted); transition: color 0.25s; }
+.lb-row .lb-bon { color: var(--color-brand-dark); transition: color 0.25s; }
+.lb-row .lb-logo { transition: transform 0.25s; }
+.lb-row:hover,
+.lb-row:focus-within {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  border-radius: 22px;
+  border-bottom-color: transparent;
+}
+.lb-row:hover .lb-rt,
+.lb-row:focus-within .lb-rt { color: var(--color-muted); }
+.lb-row:hover .lb-bon,
+.lb-row:focus-within .lb-bon { color: var(--color-brand-soft); }
+.lb-row:hover .btn-o-day,
+.lb-row:focus-within .btn-o-day { border-color: var(--color-line); color: var(--color-ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .lb-row:hover .lb-logo { transform: rotate(-3deg) scale(1.04); }
 }
 
-/* Fine diagonal hatching laid over the hero and the newsletter panel. Pure
-   CSS, decorative, and faint enough that it reads as texture rather than
-   pattern. */
-.stripes {
-  background-image: repeating-linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.035) 0 2px,
-    transparent 2px 18px
-  );
+/* ── Offer card on the dark ground: turns pink under the pointer. ───────── */
+.of-card {
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  color: var(--color-ink);
+  transition: background 0.25s, border-color 0.25s, transform 0.25s;
 }
+.of-card .of-type { background: var(--color-surface); color: var(--color-muted); }
+.of-card .of-sub { color: var(--color-muted); }
+.of-card:hover,
+.of-card:focus-within {
+  background: var(--color-brand-btn);
+  border-color: var(--color-brand-btn);
+  color: #fff;
+}
+.of-card:hover .of-type,
+.of-card:focus-within .of-type { background: rgba(255, 255, 255, 0.2); color: #fff; }
+.of-card:hover .of-sub,
+.of-card:focus-within .of-sub { color: #fff; }
+.of-card:hover .btn-p,
+.of-card:focus-within .btn-p { background: #fff; color: var(--color-brand-dark); }
+.of-card:hover .btn-o,
+.of-card:focus-within .btn-o { border-color: rgba(255, 255, 255, 0.6); color: #fff; }
+@media (prefers-reduced-motion: no-preference) {
+  .of-card:hover { transform: translateY(-3px); }
+}
+
+/* The FAQ "typing" dots. */
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--color-brand); opacity: 0.4; }
+@media (prefers-reduced-motion: no-preference) {
+  .typing i { animation: pp-dot 1.2s infinite; }
+  .typing i:nth-child(2) { animation-delay: 0.2s; }
+  .typing i:nth-child(3) { animation-delay: 0.4s; }
+}
+@keyframes pp-dot { 40% { opacity: 1; transform: translateY(-3px); } }
 
 /* ── Responsive safety net (all phones / tablets / laptops / large screens) ── */
 html {
@@ -205,6 +291,25 @@ body {
 .prose :where(pre) {
   overflow-x: auto;
 }
+
+/* Prose on a LIGHT band (the casino review, the offer text). */
+.prose-day {
+  --tw-prose-body: var(--color-day-muted);
+  --tw-prose-headings: var(--color-day-ink);
+  --tw-prose-links: var(--color-brand-dark);
+  --tw-prose-bold: var(--color-day-ink);
+  --tw-prose-bullets: var(--color-day-line);
+  --tw-prose-counters: var(--color-day-muted);
+  --tw-prose-hr: var(--color-day-line);
+  --tw-prose-invert-body: var(--color-day-muted);
+  --tw-prose-invert-headings: var(--color-day-ink);
+  --tw-prose-invert-links: var(--color-brand-dark);
+  --tw-prose-invert-bold: var(--color-day-ink);
+  color: var(--color-day-muted);
+}
+.prose-day :where(h1, h2, h3, h4, h5, h6, strong, b, th, dt) { color: var(--color-day-ink); }
+.prose-day :where(a) { color: var(--color-brand-dark); }
+.prose-day :where(li)::marker { color: var(--color-day-line); }
 
 /* ── Touch readability floor (phones and tablets, ≤1024px) ──
    `text-xs` is 12px on desktop, where it suits eyebrow labels and footer

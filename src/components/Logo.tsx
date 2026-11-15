@@ -15,7 +15,6 @@ export default function Logo({ className = '' }: { className?: string }) {
   return (
     <Link
       href="/"
-      aria-label="PartnerPlayPro home"
       className={`inline-flex min-h-11 shrink-0 items-center gap-3 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cream ${className}`.trim()}
     >
       <svg
@@ -43,9 +42,10 @@ export default function Logo({ className = '' }: { className?: string }) {
         <span className="font-display text-[19px] font-extrabold tracking-tight text-ink sm:text-[21px]">
           Partner<span className="text-brand">Play</span>Pro
         </span>
-        <span className="mt-[5px] text-[9px] font-semibold uppercase tracking-[0.24em] text-faint">
+        <span className="mt-[5px] text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">
           Fair-play rankings
         </span>
+        <span className="sr-only"> home</span>
       </span>
     </Link>
   )

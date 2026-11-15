@@ -95,7 +95,7 @@ export default function CookieConsent() {
           <p id="cookie-consent-desc" className="mt-1 text-sm leading-relaxed text-ink-soft">
             No analytics or advertising cookies here: one essential cookie remembers this choice, and operators you
             visit through our links set their own. Read our{' '}
-            <Link href="/cookie-policy" className="font-semibold text-brand underline hover:text-brand">
+            <Link href="/cookie-policy" className="font-semibold text-brand-soft underline hover:text-brand-soft">
               Cookie Policy
             </Link>
             .
@@ -112,7 +112,7 @@ export default function CookieConsent() {
           <button
             type="button"
             onClick={() => recordConsent('all')}
-            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand-btn px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
           >
             Accept All
           </button>

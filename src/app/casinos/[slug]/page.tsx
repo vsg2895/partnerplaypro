@@ -12,6 +12,14 @@ import { SITE_URL } from '@/lib/config'
 
 const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME ?? ''
 
+/**
+ * The banner's rendered width, so the browser fetches a file sized to it: the
+ * full 90rem content measure on a large screen, the viewport less the page
+ * gutters (16 / 24 / 32px) below it — the same frame winpalack uses.
+ */
+const BANNER_SIZES =
+  '(min-width: 1504px) 1440px, (min-width: 1024px) calc(100vw - 4rem), (min-width: 640px) calc(100vw - 3rem), calc(100vw - 2rem)'
+
 type Props = { params: Promise<{ slug: string }> }
 
 
@@ -137,6 +145,11 @@ export default async function CasinoDetailPage({ params }: Props) {
   // Facts for the summary panel below the CTA.
   const categoryNames = (casino.categories ?? []).map((c) => c.name)
   const liveOffers = (casino.special_offers ?? []).length
+  // Three more casinos for the closing band: the same cached, `casinos`-tagged
+  // fetch the listing uses; unreachable, the band is simply left out.
+  const others = await getCasinos()
+    .then(({ data }) => data.filter((c) => c.slug !== casino.slug).slice(0, 3))
+    .catch(() => [])
   const reviewSchema = buildCasinoReviewSchema(casino)
   const breadcrumb = buildBreadcrumbSchema(
     [
@@ -170,104 +183,168 @@ export default async function CasinoDetailPage({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(graph) }} />
 
-      <main className="py-12 px-4 sm:px-6 lg:px-8">
-        {/* Same 90rem measure and two-column shape as every listing: the review,
-            offers and player reviews run in the main column, the summary sits in
-            a sticky rail beside them. */}
-        <div className="mx-auto max-w-[90rem]">
-          <nav className="mb-6 text-sm text-faint">
-            <Link href="/" className="inline-block -mx-1 px-1 py-3 -my-3 hover:text-brand">Home</Link> / <Link href="/casinos" className="inline-block -mx-1 px-1 py-3 -my-3 hover:text-brand">Casinos</Link> / <span className="text-ink-soft">{casino.name}</span>
+      <main>
+        <div className="mx-auto max-w-[94rem] px-4 sm:px-6 lg:px-8">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap gap-2 pt-[22px] text-[13px] text-muted">
+            <Link href="/" className="inline-block -mx-1 px-1 py-3 -my-3 hover:text-brand-soft">Home</Link>/
+            <Link href="/casinos" className="inline-block -mx-1 px-1 py-3 -my-3 hover:text-brand-soft">Casinos</Link>/
+            <span className="font-semibold text-ink">{casino.name}</span>
           </nav>
 
+          {/* The banner as on winpalack: the artwork whole in a 16:5 frame,
+              straight under the breadcrumb. Nothing at all without artwork.
+              `preload` + `fetchPriority`, not `priority`: in Next 16 `priority`
+              emits the preload at the browser's default Low priority. */}
           {banner && (
-            <div className="relative mb-6 aspect-[16/5] overflow-hidden rounded-2xl bg-cream">
-              <Image src={banner} alt={`${casino.name} banner`} fill className="object-contain" sizes="(max-width: 1024px) 100vw, 1440px" priority />
+            <div className="relative mt-6 aspect-[16/5] overflow-hidden rounded-2xl bg-paper">
+              <Image src={banner} alt={`${casino.name} banner`} fill className="object-contain object-center" sizes={BANNER_SIZES} preload fetchPriority="high" />
             </div>
           )}
 
-          {/* Name and rating on the left, the bonus line and the CTA on the right:
-              the two things a visitor came for, without scrolling. */}
-          <header className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-center gap-4">
-              {logo && <Image src={logo} alt={`${casino.name} logo`} width={80} height={80} sizes="(min-width: 1024px) 80px, 64px" className="h-16 w-16 shrink-0 rounded object-contain lg:h-20 lg:w-20" />}
-              <div>
-                <h1 className="font-display text-4xl font-semibold text-ink">{casino.name}</h1>
-                <p className="mt-1 text-gold" aria-label={`${casino.rating} out of 5`}>{'★'.repeat(casino.rating)}<span className="text-line-soft">{'★'.repeat(5 - casino.rating)}</span></p>
+          {/* The ID block: who it is on the left, the score and the CTA on the
+              right. */}
+          <header className="grid gap-5 py-8 lg:grid-cols-2 lg:items-center lg:gap-8 lg:py-10">
+            <div>
+              <div className="flex flex-col items-start gap-[18px] sm:flex-row sm:items-center">
+                {logo && (
+                  <span className="flex h-24 w-[120px] shrink-0 items-center justify-center overflow-hidden rounded-[20px] bg-white p-2">
+                    <Image src={logo} alt={`${casino.name} logo`} width={240} height={192} sizes="120px" className="h-full w-full object-contain" />
+                  </span>
+                )}
+                <div className="min-w-0">
+                  <h1 className="font-display text-[40px] font-extrabold leading-[0.92] text-ink [overflow-wrap:anywhere] sm:text-[clamp(40px,5.6vw,72px)]">{casino.name}</h1>
+                  <p className="mt-2.5 flex items-center gap-2 font-semibold text-muted">
+                    <span className="tracking-[1px] text-gold" role="img" aria-label={`${casino.rating} out of 5`}>
+                      {'★'.repeat(casino.rating)}<span className="text-line-soft">{'★'.repeat(5 - casino.rating)}</span>
+                    </span>
+                    {casino.rating.toFixed(1)}
+                  </p>
+                </div>
               </div>
+              {casino.bonuses && (
+                <p className="font-display mt-5 text-[26px] font-bold leading-[1.15] text-brand-soft [overflow-wrap:anywhere]">{casino.bonuses}</p>
+              )}
             </div>
 
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center lg:justify-end">
-              {casino.bonuses && (
-                <p className="rounded-xl bg-win-bg px-5 py-4 text-lg font-bold text-win">{casino.bonuses}</p>
-              )}
-
-              <a href={casino.attachment.affiliate_url} target="_blank" rel="nofollow sponsored noopener" className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-b from-brand-soft to-brand-dark px-10 py-4 font-bold text-white shadow-md shadow-brand/25 transition-transform hover:-translate-y-0.5">
+            <div className="flex flex-col gap-4">
+              <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-5 rounded-[22px] border border-line bg-paper px-[22px] py-5">
+                <p className="font-display text-[52px] font-extrabold leading-[0.9] text-brand-soft sm:text-[64px]">{casino.rating.toFixed(1)}</p>
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">{COPY.casinos.rating} · {casino.rating} out of 5</p>
+                  <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Scored on" role="list">
+                    <li className="rounded-full bg-brand-btn px-2.5 py-[5px] text-[13px] font-semibold text-white">Bonus fairness</li>
+                    <li className="rounded-full bg-accent px-2.5 py-[5px] text-[13px] font-semibold text-accent-ink">Payout reliability</li>
+                    <li className="rounded-full bg-lilac px-2.5 py-[5px] text-[13px] font-semibold text-lilac-ink">Support quality</li>
+                  </ul>
+                </div>
+              </div>
+              <a href={casino.attachment.affiliate_url} target="_blank" rel="nofollow sponsored noopener" className="btn-p inline-flex min-h-12 items-center justify-center self-start whitespace-nowrap px-8 text-[15px] font-bold">
                 {COPY.casinos.visitCasino}
               </a>
             </div>
           </header>
+        </div>
 
-          <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_26rem]">
-            {/* The rail. First in source so the at-a-glance facts still read
-                before the long description on phones, where the columns stack;
-                on desktop `lg:order-2` moves it right and `sticky` keeps it in
-                view while the review scrolls. */}
-            <aside className="lg:order-2 lg:sticky lg:top-24 lg:self-start">
-              {/* Summary panel — the same at-a-glance facts the sibling sites show,
-                  so a reader gets rating, offer count, categories and revision date
-                  without scrolling the review. Every row is conditional: a casino
-                  with no offers or no categories simply renders fewer rows. */}
-              <section className="rounded-2xl border border-line bg-paper p-6" aria-labelledby="at-a-glance">
-                <h2 id="at-a-glance" className="font-display text-xl font-semibold text-ink">
-                  {casino.name} {COPY.casinos.glanceHeadingTail}
-                </h2>
-                <dl className="mt-4 grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-1">
-                  <div>
-                    <dt className="text-xs font-semibold uppercase tracking-[0.15em] text-faint">{COPY.casinos.rating}</dt>
-                    <dd className="mt-1 text-ink">{casino.rating} out of 5</dd>
-                  </div>
-                  {liveOffers > 0 && (
-                    <div>
-                      <dt className="text-xs font-semibold uppercase tracking-[0.15em] text-faint">Offers listed</dt>
-                      <dd className="mt-1 text-ink">
-                        {liveOffers} {liveOffers === 1 ? 'offer' : 'offers'} on this page
-                      </dd>
-                    </div>
-                  )}
-                  {categoryNames.length > 0 && (
-                    <div>
-                      <dt className="text-xs font-semibold uppercase tracking-[0.15em] text-faint">Listed under</dt>
-                      <dd className="mt-1 text-ink">{categoryNames.join(', ')}</dd>
-                    </div>
-                  )}
-                </dl>
-              </section>
-            </aside>
-
-            {/* Every block below carries its own top margin; the first one
-                loses it so the column starts level with the rail. */}
-            <div className="min-w-0 lg:order-1 [&>*:first-child]:mt-0">
-              {casino.description && (
-                <div className="prose prose-invert mt-8 max-w-none" dangerouslySetInnerHTML={{ __html: casino.description }} />
-              )}
-
-              {casino.categories && casino.categories.length > 0 && (
-                <div className="mt-8 flex flex-wrap gap-2">
-                  {casino.categories.map((c) => (
-                    <Link key={c.id} href={`/categories/${c.slug}`} className="inline-flex min-h-11 items-center rounded-full bg-cream px-4 py-1.5 text-sm text-ink-soft transition-colors hover:bg-brand/10 hover:text-brand">{c.name}</Link>
-                  ))}
+        {/* The review, on a light band. */}
+        <section className="bg-day py-14 text-day-ink">
+          <div className="mx-auto max-w-[94rem] px-4 sm:px-6 lg:px-8">
+            <h2 className="font-display text-[30px] font-extrabold leading-none sm:text-[clamp(30px,4vw,48px)]">
+              {casino.name} {COPY.casinos.glanceHeadingTail}
+            </h2>
+            {/* Every fact is conditional: a casino with no offers or no
+                categories simply shows fewer. */}
+            <dl className="mt-5 grid grid-cols-1 border-t-2 border-day-ink sm:grid-cols-3">
+              <div className="border-b border-day-line px-1 py-[22px]">
+                <dt className="text-xs font-bold uppercase tracking-[0.12em] text-day-muted">{COPY.casinos.rating}</dt>
+                <dd className="font-display mt-1.5 text-2xl font-bold">{casino.rating} out of 5</dd>
+              </div>
+              {liveOffers > 0 && (
+                <div className="border-b border-day-line px-1 py-[22px] sm:border-l sm:pl-[22px]">
+                  <dt className="text-xs font-bold uppercase tracking-[0.12em] text-day-muted">Offers listed</dt>
+                  <dd className="font-display mt-1.5 text-2xl font-bold">{liveOffers} {liveOffers === 1 ? 'offer' : 'offers'} on this page</dd>
                 </div>
               )}
+              {categoryNames.length > 0 && (
+                <div className="border-b border-day-line px-1 py-[22px] sm:border-l sm:pl-[22px]">
+                  <dt className="text-xs font-bold uppercase tracking-[0.12em] text-day-muted">Listed under</dt>
+                  <dd className="font-display mt-1.5 text-xl font-bold leading-snug">{categoryNames.join(', ')}</dd>
+                </div>
+              )}
+            </dl>
 
-              <CasinoSpecialOffers offers={casino.special_offers ?? []} />
+            {casino.description && (
+              <>
+                <h2 className="font-display mt-11 text-[28px] font-extrabold leading-none sm:text-[clamp(28px,3.4vw,40px)]">Full review</h2>
+                <div className="prose prose-day mt-5 max-w-[70ch] text-lg leading-[1.8]" dangerouslySetInnerHTML={{ __html: casino.description }} />
+              </>
+            )}
 
-              {/* Renders nothing at all until this site's "Visitor reviews"
-                  switch is on in the admin — the component gates itself on the
-                  endpoint's 404, so no per-site conditional is needed here. */}
-              <CasinoReviews casinoSlug={casino.slug} casinoName={casino.name} />
+            {casino.categories && casino.categories.length > 0 && (
+              <ul className="mt-6 flex flex-wrap gap-2" role="list">
+                {casino.categories.map((c) => (
+                  <li key={c.id}>
+                    <Link href={`/categories/${c.slug}`} className="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-day-line bg-white px-3.5 text-sm font-semibold text-day-ink transition-colors hover:border-brand-dark hover:text-brand-dark">{c.name}</Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <CasinoSpecialOffers offers={casino.special_offers ?? []} logo={logo} />
+
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-5 rounded-[26px] bg-brand-btn p-8 text-white">
+              <div>
+                <p className="font-display text-[28px] font-extrabold leading-none sm:text-[clamp(28px,3.6vw,44px)]">Ready to play at {casino.name}?</p>
+                <p className="mt-2 text-white">18+ · T&amp;Cs apply. Read the bonus terms before you deposit.</p>
+              </div>
+              <a href={casino.attachment.affiliate_url} target="_blank" rel="nofollow sponsored noopener" className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-full bg-white px-8 text-[15px] font-bold text-brand-dark transition-colors hover:bg-cream hover:text-white">
+                {COPY.casinos.visitCasino}
+              </a>
             </div>
           </div>
-        </div>
+        </section>
+
+        <section className="py-14">
+          <div className="mx-auto max-w-[94rem] px-4 sm:px-6 lg:px-8">
+            {/* Renders nothing at all until this site's "Visitor reviews"
+                switch is on in the admin — the component gates itself on the
+                endpoint's 404, so no per-site conditional is needed here. */}
+            <div className="peer empty:hidden [&>*:first-child]:mt-0">
+              <CasinoReviews casinoSlug={casino.slug} casinoName={casino.name} />
+            </div>
+
+            {others.length > 0 && (
+              <div className="mt-14 peer-empty:mt-0">
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                  <h2 className="font-display text-[30px] font-extrabold leading-none text-ink sm:text-[clamp(30px,4vw,48px)]">More top-rated casinos</h2>
+                  <Link href="/casinos" className="inline-flex min-h-11 items-center font-bold text-brand-soft hover:text-ink">See all →</Link>
+                </div>
+                <ul className="mt-[22px] grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
+                  {others.map((c) => {
+                    const otherLogo = resolveImageUrl(c.image_path ?? c.banner_image)
+                    return (
+                      <li key={c.id}>
+                        <Link href={`/casinos/${c.slug}`} className="of-card flex h-full flex-col gap-2 rounded-[22px] p-5">
+                          <span className="of-type self-start rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.1em]">Top-rated</span>
+                          <span className="mt-1.5 flex items-center gap-3">
+                            <span aria-hidden className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white p-1.5">
+                              {otherLogo && <Image src={otherLogo} alt="" width={128} height={128} sizes="64px" className="h-full w-full object-contain" />}
+                            </span>
+                            <span className="min-w-0">
+                              <span className="of-sub block text-[13px]">{COPY.casinos.rating} {c.rating.toFixed(1)}</span>
+                              <span className="block text-[17px] font-bold leading-[1.2]">{c.name}</span>
+                            </span>
+                          </span>
+                          {c.bonuses && <span className="font-display mt-1.5 text-[21px] font-bold leading-[1.2] [overflow-wrap:anywhere]">{c.bonuses}</span>}
+                          <span className="mt-auto pt-2.5 text-sm font-bold">{COPY.casinos.readReview} →</span>
+                        </Link>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            )}
+          </div>
+        </section>
       </main>
     </>
   )
