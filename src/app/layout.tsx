@@ -332,18 +332,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               </p>
             </div>
 
-            {/* The wordmark, set huge and dim. Decorative: the logo above names
-                the site. */}
-            <svg aria-hidden focusable="false" viewBox="0 0 1000 150" className="mt-10 block h-auto w-full" xmlns="http://www.w3.org/2000/svg">
-              {/* `textLength` stretches the run to the full width, so the word
-                  fills the column exactly at any size. An SVG rather than
-                  text: it is decoration, dimmer than any text may be. */}
-              <text x="0" y="122" textLength="1000" lengthAdjust="spacingAndGlyphs" className="font-display" fontSize="168" fontWeight="800" fill="var(--color-surface)">
-                Partner<tspan fill="var(--color-brand)">Play</tspan>Pro
-              </text>
-            </svg>
-
-            <div className="mt-5 flex flex-wrap justify-between gap-3 text-[13px] text-faint">
+            {/* The giant dim wordmark that used to sit here is gone (2026-12-05).
+                It was decoration only — the Logo at the top of this footer names
+                the site — so nothing below it moved except this row's own top
+                margin, which absorbs the gap the svg's `mt-10` used to carry. */}
+            <div className="mt-10 flex flex-wrap justify-between gap-3 text-[13px] text-faint">
               <p>© {new Date().getFullYear()} {SITE_NAME}. All rights reserved.</p>
               {/* `not-italic` is load-bearing: Preflight does not reset it and
                   the browser default for the tag is italic. */}

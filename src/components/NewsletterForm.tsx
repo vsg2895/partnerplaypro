@@ -112,7 +112,7 @@ export default function NewsletterForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder={COPY.newsletter.placeholder}
-            aria-label={COPY.newsletter.placeholder}
+            aria-label={COPY.newsletter.emailLabel}
             className="h-[46px] w-full min-w-0 flex-1 rounded-full border-[1.5px] border-line bg-cream px-[18px] text-sm text-ink placeholder:text-faint focus:border-brand-soft focus:outline-none"
           />
           <button
