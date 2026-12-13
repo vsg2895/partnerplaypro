@@ -3,12 +3,6 @@ import Link from 'next/link'
 import { resolveImageUrl } from '@/lib/images'
 import type { SpecialOffer } from '@shared/types/specialOffer'
 
-/**
- * The bonus type whose offers carry a Claim call to action. Matched by slug,
- * never by id: ids differ between environments, the slug does not.
- */
-export const CLAIMABLE_BONUS_CATEGORY = 'special-offers'
-
 /** Up to two initials, for a casino with no logo artwork. */
 function initials(name: string): string {
   return name
@@ -30,7 +24,12 @@ function initials(name: string): string {
  */
 export default function SpecialOfferCard({ offer, logo: logoOverride }: { offer: SpecialOffer; logo?: string | null }) {
   const logo = logoOverride ?? resolveImageUrl(offer.casino?.image_path ?? offer.image_path)
-  const claimable = offer.bonus_category_slug === CLAIMABLE_BONUS_CATEGORY
+  // EVERY bonus type carries a Claim. It used to be the Special Offers type
+  // alone, which meant a Free Spins or Cashback bonus with a perfectly good
+  // link rendered no way to take it. Where the button GOES is decided below:
+  // the offer's own link when it has one, else the offer's page, where the
+  // terms and the operator are.
+  const claimable = true
 
   return (
     <article className="of-card relative flex flex-col gap-2 overflow-hidden rounded-[22px] p-5">
@@ -64,13 +63,12 @@ export default function SpecialOfferCard({ offer, logo: logoOverride }: { offer:
         <span className="opacity-30">{'★'.repeat(5 - offer.rating)}</span>
       </span>
       {/*
-        * Claim belongs to the Special Offers bonus type and to nothing else.
+        * Claim is on EVERY bonus type now. Where it goes depends on the offer:
         *
-        *   Special Offers + link   →  Details · Claim → the casino
-        *   Special Offers, NO link →  Claim alone, leading to the offer's own
+        *   has a link →  Details · Claim → the operator
+        *   no link    →  Claim alone, leading to the offer's own
         *                              page, where the terms and the operator are.
-        *   any other bonus type    →  Details alone.
-        *
+                *
         * Above the card-wide link (`relative z-10`), so each button is its own
         * target rather than the stretched title link underneath.
         */}

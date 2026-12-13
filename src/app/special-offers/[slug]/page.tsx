@@ -6,7 +6,7 @@ import { getSpecialOffer, getBonusCategory } from '@/lib/api'
 import { buildBreadcrumbSchema, buildWebPageSchema, breadcrumbIdFor, jsonLdScript, SHARE_IMAGES } from '@/lib/seo'
 import { resolveImageUrl } from '@/lib/images'
 import BonusTerms from '@/components/BonusTerms'
-import SpecialOfferCard, { CLAIMABLE_BONUS_CATEGORY, OFFER_GRID } from '@/components/SpecialOfferCard'
+import SpecialOfferCard, { OFFER_GRID } from '@/components/SpecialOfferCard'
 import { COPY } from '@/constants/copy'
 import { SITE_URL } from '@/lib/config'
 import OfferVisitTracker from '@/components/OfferVisitTracker'
@@ -130,8 +130,12 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
   }
 
   const banner = resolveImageUrl(offer.banner_image ?? offer.image_path)
-  // The same rule the cards use: Claim is a property of the bonus TYPE.
-  const claimable = offer.bonus_category_slug === CLAIMABLE_BONUS_CATEGORY
+  // EVERY bonus type carries a Claim. It used to be the Special Offers type
+  // alone, which meant a Free Spins or Cashback bonus with a perfectly good
+  // link rendered no way to take it. Where the button GOES is decided below:
+  // the offer's own link when it has one, else the offer's page, where the
+  // terms and the operator are.
+  const claimable = true
   const pageUrl = `${SITE_URL}/special-offers/${slug}`
   const breadcrumb = buildBreadcrumbSchema(
     [
