@@ -215,14 +215,6 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
             <span className="font-semibold text-ink">{offer.title}</span>
           </nav>
 
-          {/* The banner as on winpalack: the artwork whole in a 16:6 frame,
-              straight under the breadcrumb. Nothing at all without artwork. */}
-          {banner && (
-            <div className="relative mt-6 aspect-[16/6] overflow-hidden rounded-2xl">
-              <Image src={banner} alt={offer.title} fill sizes={BANNER_SIZES} preload fetchPriority="high" className="object-contain object-center" />
-            </div>
-          )}
-
           <header className="py-8 lg:py-10">
             {kicker && (
               <p className="inline-flex items-center gap-2 rounded-full bg-brand/15 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-brand-soft">{kicker}</p>
@@ -271,6 +263,16 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
               </div>
             )}
           </header>
+
+          {/* The banner as on winpalack: the artwork whole in a 16:6 frame —
+              BELOW the offer card, not above it. The Claim button is what this
+              page exists for, and 16:6 of artwork ahead of it pushed the button
+              off a phone screen. Nothing at all without artwork. */}
+          {banner && (
+            <div className="relative mt-6 aspect-[16/6] overflow-hidden rounded-2xl">
+              <Image src={banner} alt={offer.title} fill sizes={BANNER_SIZES} preload fetchPriority="high" className="object-contain object-center" />
+            </div>
+          )}
         </div>
 
         {/* The terms and the write-up, on a light band. */}
