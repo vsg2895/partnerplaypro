@@ -215,9 +215,51 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
             <span className="font-semibold text-ink">{offer.title}</span>
           </nav>
 
+          {/* The banner as on winpalack: the artwork whole in a 16:6 frame,
+              straight under the breadcrumb. Nothing at all without artwork. */}
+          {banner && (
+            <div className="relative mt-6 aspect-[16/6] overflow-hidden rounded-2xl">
+              <Image src={banner} alt={offer.title} fill sizes={BANNER_SIZES} preload fetchPriority="high" className="object-contain object-center" />
+            </div>
+          )}
+
+          {/* CLAIM FIRST, straight under the artwork (reordered 2026-12-16),
+              then the type, the title, the rating and the amount — the same
+              order on a phone and on a desktop. The buttons used to close the
+              header, four blocks below the image. */}
           <header className="py-8 lg:py-10">
+            {/* An EXPIRED offer keeps its page — the URL stays valid and the
+                terms stay readable — but it is never presented as claimable:
+                the CTA becomes a plain statement, so a visitor who followed an
+                old link understands why there is nothing to press. */}
+            {offer.terms?.expired ? (
+              <p className="max-w-2xl rounded-[22px] border border-line bg-paper px-5 py-4 text-sm font-medium text-ink-soft">
+                This offer ended
+                {offer.terms.expires_at ? (
+                  <> on <time dateTime={offer.terms.expires_at}>{offer.terms.expires_at}</time></>
+                ) : null}
+                . It is no longer available to claim.{' '}
+                <Link href="/special-offers" className="underline underline-offset-4 hover:text-brand-soft">
+                  See current offers
+                </Link>
+              </p>
+            ) : (showClaim || offer.casino) && (
+              <div className="flex flex-wrap gap-2.5">
+                {showClaim && (
+                  <a href={offer.affiliate_url!} target="_blank" rel="nofollow sponsored noopener" className="btn-p inline-flex min-h-12 items-center justify-center whitespace-nowrap px-7 text-[15px] font-bold">
+                    {COPY.specialOffers.claim}
+                  </a>
+                )}
+                {offer.casino && (
+                  <Link href={`/casinos/${offer.casino.slug}`} className="btn-o inline-flex min-h-12 items-center justify-center whitespace-nowrap px-7 text-[15px] font-bold">
+                    Read the full review →
+                  </Link>
+                )}
+              </div>
+            )}
+
             {kicker && (
-              <p className="inline-flex items-center gap-2 rounded-full bg-brand/15 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-brand-soft">{kicker}</p>
+              <p className="mt-7 inline-flex items-center gap-2 rounded-full bg-brand/15 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-brand-soft">{kicker}</p>
             )}
             <h1 className="font-display mt-4 text-[32px] font-extrabold leading-none text-ink [overflow-wrap:anywhere] sm:text-[clamp(32px,4vw,52px)]">{offer.title}</h1>
             <p className="mt-3 flex flex-wrap items-center gap-2 font-semibold text-muted">
@@ -232,47 +274,7 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
             {offer.bonuses && (
               <p className="font-display mt-4 text-[26px] font-bold leading-[1.15] text-brand-soft [overflow-wrap:anywhere]">{offer.bonuses}</p>
             )}
-
-            {/* An EXPIRED offer keeps its page — the URL stays valid and the
-                terms stay readable — but it is never presented as claimable:
-                the CTA becomes a plain statement, so a visitor who followed an
-                old link understands why there is nothing to press. */}
-            {offer.terms?.expired ? (
-              <p className="mt-6 max-w-2xl rounded-[22px] border border-line bg-paper px-5 py-4 text-sm font-medium text-ink-soft">
-                This offer ended
-                {offer.terms.expires_at ? (
-                  <> on <time dateTime={offer.terms.expires_at}>{offer.terms.expires_at}</time></>
-                ) : null}
-                . It is no longer available to claim.{' '}
-                <Link href="/special-offers" className="underline underline-offset-4 hover:text-brand-soft">
-                  See current offers
-                </Link>
-              </p>
-            ) : (showClaim || offer.casino) && (
-              <div className="mt-6 flex flex-wrap gap-2.5">
-                {showClaim && (
-                  <a href={offer.affiliate_url!} target="_blank" rel="nofollow sponsored noopener" className="btn-p inline-flex min-h-12 items-center justify-center whitespace-nowrap px-7 text-[15px] font-bold">
-                    {COPY.specialOffers.claim}
-                  </a>
-                )}
-                {offer.casino && (
-                  <Link href={`/casinos/${offer.casino.slug}`} className="btn-o inline-flex min-h-12 items-center justify-center whitespace-nowrap px-7 text-[15px] font-bold">
-                    Read the full review →
-                  </Link>
-                )}
-              </div>
-            )}
           </header>
-
-          {/* The banner as on winpalack: the artwork whole in a 16:6 frame —
-              BELOW the offer card, not above it. The Claim button is what this
-              page exists for, and 16:6 of artwork ahead of it pushed the button
-              off a phone screen. Nothing at all without artwork. */}
-          {banner && (
-            <div className="relative mt-6 aspect-[16/6] overflow-hidden rounded-2xl">
-              <Image src={banner} alt={offer.title} fill sizes={BANNER_SIZES} preload fetchPriority="high" className="object-contain object-center" />
-            </div>
-          )}
         </div>
 
         {/* The terms and the write-up, on a light band. */}
