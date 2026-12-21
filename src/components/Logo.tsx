@@ -11,7 +11,18 @@ import Link from 'next/link'
  * accessible name; the artwork is aria-hidden to avoid a duplicate
  * announcement.
  */
-export default function Logo({ className = '' }: { className?: string }) {
+/*
+ * The line under the wordmark, overridable from the admin.
+ *
+ * A DEFAULT rather than a required prop: Logo is rendered twice in the layout
+ * (header and footer) and the two must never drift, and a site whose admin has
+ * set nothing — or whose copy endpoint was unreachable — has to go on showing
+ * this exact string. `tagline={undefined}` therefore lands here, which is what
+ * the layout passes when the field is unset.
+ */
+const DEFAULT_TAGLINE = 'Fair-play rankings'
+
+export default function Logo({ className = '', tagline = DEFAULT_TAGLINE }: { className?: string; tagline?: string }) {
   return (
     <Link
       href="/"
@@ -43,7 +54,7 @@ export default function Logo({ className = '' }: { className?: string }) {
           Partner<span className="text-brand">Play</span>Pro
         </span>
         <span className="mt-[5px] text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">
-          Fair-play rankings
+          {tagline}
         </span>
         <span className="sr-only"> home</span>
       </span>
