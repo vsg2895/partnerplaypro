@@ -432,7 +432,7 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
             {hasTerms && offer.terms && (
               <>
                 <h2 className="font-display mb-4 mt-12 text-[28px] font-extrabold leading-none first:mt-0 sm:text-[clamp(28px,3.4vw,40px)]">{copy?.terms_heading ?? 'Key terms'}</h2>
-                <BonusTerms terms={offer.terms} />
+                <BonusTerms terms={offer.terms} copy={copy} />
               </>
             )}
 
