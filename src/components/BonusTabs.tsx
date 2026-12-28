@@ -44,7 +44,7 @@ export default function BonusTabs({ sections }: { sections: BonusSection[] }) {
                 className="flex min-h-[42px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-line px-4 text-sm font-semibold text-muted transition-colors hover:text-ink peer-checked:border-ink peer-checked:bg-ink peer-checked:text-cream peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
               >
                 {section.name}
-                <span className="text-xs opacity-70">{section.offers_count}</span>
+                <span className="text-xs opacity-70">{section.offers_count}<span className="sr-only"> offers in total</span></span>
               </label>
             </span>
           ))}

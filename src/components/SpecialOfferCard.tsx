@@ -58,7 +58,7 @@ export default function SpecialOfferCard({ offer, logo: logoOverride }: { offer:
         </div>
       </div>
       {offer.bonuses && <p className="mt-1.5 font-display text-[21px] font-bold leading-[1.2] [overflow-wrap:anywhere]">{offer.bonuses}</p>}
-      <span className="text-[13px] text-gold" role="img" aria-label={`${offer.rating} out of 5`}>
+      <span className="text-[13px] text-gold" role="img" aria-label={`Rated ${offer.rating} out of 5`}>
         {'★'.repeat(offer.rating)}
         <span className="opacity-30">{'★'.repeat(5 - offer.rating)}</span>
       </span>

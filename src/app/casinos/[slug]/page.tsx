@@ -237,7 +237,7 @@ export default async function CasinoDetailPage({ params }: Props) {
                 <div className="min-w-0">
                   <h1 className="font-display text-[40px] font-extrabold leading-[0.92] text-ink [overflow-wrap:anywhere] sm:text-[clamp(40px,5.6vw,72px)]">{casino.name}</h1>
                   <p className="mt-2.5 flex items-center gap-2 font-semibold text-muted">
-                    <span className="tracking-[1px] text-gold" role="img" aria-label={`${casino.rating} out of 5`}>
+                    <span className="tracking-[1px] text-gold" role="img" aria-label={`Rated ${casino.rating} out of 5`}>
                       {'★'.repeat(casino.rating)}<span className="text-line-soft">{'★'.repeat(5 - casino.rating)}</span>
                     </span>
                     {casino.rating.toFixed(1)}

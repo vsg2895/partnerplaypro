@@ -53,7 +53,7 @@ export default function Logo({ className = '', tagline = DEFAULT_TAGLINE }: { cl
         <span className="font-display text-[19px] font-extrabold tracking-tight text-ink sm:text-[21px]">
           Partner<span className="text-brand">Play</span>Pro
         </span>
-        <span className="mt-[5px] text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">
+        <span aria-hidden className="mt-[5px] text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">
           {tagline}
         </span>
         <span className="sr-only"> home</span>
