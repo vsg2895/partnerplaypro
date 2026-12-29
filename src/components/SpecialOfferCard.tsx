@@ -80,7 +80,7 @@ export default function SpecialOfferCard({ offer, logo: logoOverride }: { offer:
         )}
         {claimable && (
           offer.affiliate_url ? (
-            <a href={offer.affiliate_url} target="_blank" rel="nofollow sponsored noopener" className="btn-p inline-flex min-h-11 flex-1 items-center justify-center px-3 text-sm font-bold">
+            <a href={offer.affiliate_url} target="_blank" rel="nofollow sponsored noopener" data-offer-id={offer.id} className="btn-p inline-flex min-h-11 flex-1 items-center justify-center px-3 text-sm font-bold">
               Claim
             </a>
           ) : (
