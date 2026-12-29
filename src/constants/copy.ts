@@ -188,7 +188,7 @@ export const COPY = {
     // address in the footer is what mailbox providers and the gambling
     // affiliate compliance checks both look for, and it must match the address
     // used in the email templates.
-    postalAddress: '30 St Mary Axe, London, EC3A 8BF, United Kingdom',
+    postalAddress: '27 Bracken Close, Millthorpe, Lancashire, LA6 4HT, United Kingdom',
     disclaimer:
       'Gambling is for adults aged 18 or over and carries real financial risk. Set deposit limits, never chase losses, and only stake what you can afford to lose.',
   },
