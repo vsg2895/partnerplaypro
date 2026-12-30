@@ -22,7 +22,12 @@ function initials(name: string): string {
  * `logo` lets a casino page pass its own logo: the offers it lists arrive
  * without their casino attached, and every one of them is that casino's.
  */
-export default function SpecialOfferCard({ offer, logo: logoOverride }: { offer: SpecialOffer; logo?: string | null }) {
+/**
+ * `cta` renames the card's call to action for ONE caller — the offer page's
+ * "More offers" list, which passes the admin's `more_card_cta`. Everywhere
+ * else the card keeps its own word, because that key belongs to that section.
+ */
+export default function SpecialOfferCard({ offer, logo: logoOverride, cta }: { offer: SpecialOffer; logo?: string | null; cta?: string }) {
   const logo = logoOverride ?? resolveImageUrl(offer.casino?.image_path ?? offer.image_path)
   // EVERY bonus type carries a Claim. It used to be the Special Offers type
   // alone, which meant a Free Spins or Cashback bonus with a perfectly good
@@ -81,11 +86,11 @@ export default function SpecialOfferCard({ offer, logo: logoOverride }: { offer:
         {claimable && (
           offer.affiliate_url ? (
             <a href={offer.affiliate_url} target="_blank" rel="nofollow sponsored noopener" data-offer-id={offer.id} className="btn-p inline-flex min-h-11 flex-1 items-center justify-center px-3 text-sm font-bold">
-              Claim
+              {cta ?? 'Claim'}
             </a>
           ) : (
             <Link href={`/special-offers/${offer.slug}`} className="btn-p inline-flex min-h-11 flex-1 items-center justify-center px-3 text-sm font-bold">
-              Claim
+              {cta ?? 'Claim'}
             </Link>
           )
         )}
